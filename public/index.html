@@ -1,0 +1,1297 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Control Financiero</title>
+  <style>
+    /* COLORES PRINCIPALES */
+    :root {
+      --fondo: #E8EDF5;
+      --blanco: #FFFFFF;
+      --azul: #243B53;
+      --verde: #16A34A;
+      --rojo: #DC2626;
+      --texto: #1E293B;
+      --gris: #64748B;
+      --borde: #CBD5E1;
+    }
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      font-family: Arial, sans-serif;
+      max-width: 1050px;
+      margin: 32px auto;
+      padding: 0 20px;
+      background: var(--fondo);
+      color: var(--texto);
+    }
+    /* ENCABEZADO */
+    .encabezado {
+      background: var(--azul);
+      color: white;
+      border-radius: 14px;
+      padding: 25px 28px;
+      margin-bottom: 22px;
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+    .encabezado h1 {
+      margin: 0 0 5px;
+      font-size: 26px;
+    }
+    .encabezado p {
+      margin: 0;
+      color: #D9E2EC;
+      font-size: 14px;
+    }
+    .icono-header {
+      width: 36px;
+      height: 36px;
+      flex-shrink: 0;
+    }
+    /* TARJETAS DEL RESUMEN */
+    .resumen {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+    .card, .caja {
+      background: var(--blanco);
+      border-radius: 14px;
+      box-shadow: 0 4px 16px rgba(36, 59, 83, 0.07);
+      padding: 24px;
+    }
+    .card {
+      margin-bottom: 22px;
+    }
+    .card h2 {
+      margin: 0 0 20px;
+      font-size: 19px;
+      color: var(--azul);
+    }
+
+    .caja {
+      border: 1px solid #F1F5F9;
+    }
+    .caja .etiqueta {
+      color: var(--gris);
+      font-size: 14px;
+      margin: 14px 0 7px;
+    }
+
+    .caja .importe {
+      display: block;
+      font-size: clamp(19px, 3vw, 29px);
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .icono {
+      display: grid;
+      place-items: center;
+      width: 38px;
+      height: 38px;
+      border-radius: 9px;
+    }
+
+    .icono svg {
+      width: 22px;
+      height: 22px;
+    }
+
+    .ing {
+      color: var(--verde);
+    }
+
+    .gas {
+      color: var(--rojo);
+    }
+
+    .net {
+      color: var(--azul);
+    }
+
+    .ing .icono {
+      background: #E8F5EC;
+    }
+
+    .gas .icono {
+      background: #FDECEC;
+    }
+
+    .net .icono {
+      background: #E8EDF5;
+    }
+
+    /* FORMULARIO */
+
+    #form-crear {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .campo {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .campo label {
+      font-size: 13px;
+      color: var(--azul);
+      font-weight: bold;
+    }
+
+    .campo-descripcion {
+      grid-column: span 2;
+    }
+
+    input, select, button {
+      font: inherit;
+      font-size: 14px;
+      border-radius: 8px;
+    }
+
+    input, select {
+      width: 100%;
+      min-width: 0;
+      border: 1px solid var(--borde);
+      background: white;
+      padding: 12px;
+      color: var(--texto);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid #7594B8;
+      outline-offset: 1px;
+    }
+
+    /* BOTONES */
+
+    button {
+      background: var(--azul);
+      color: white;
+      border: none;
+      padding: 11px 16px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    button:hover {
+      filter: brightness(0.93);
+    }
+
+    button:focus-visible {
+      outline: 2px solid #7594B8;
+      outline-offset: 2px;
+    }
+
+    button:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-guardar {
+      grid-column: 1 / -1;
+      padding: 13px;
+    }
+
+    .btn-secundario {
+      background: var(--fondo);
+      color: var(--azul);
+    }
+
+    /* BUSCADOR */
+
+    .filtro {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filtro input {
+      flex: 1 1 220px;
+    }
+
+    /* TABLA DE MOVIMIENTOS */
+
+    .tabla-contenedor {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      min-width: 550px;
+      border-collapse: collapse;
+      margin-top: 18px;
+    }
+
+    th, td {
+      padding: 14px 10px;
+      border-bottom: 1px solid #E8EDF5;
+      text-align: left;
+    }
+
+    th {
+      color: var(--gris);
+      font-size: 13px;
+      background: #F8FAFC;
+    }
+
+    td {
+      font-size: 14px;
+    }
+
+    tbody tr:hover {
+      background: #F8FAFC;
+    }
+
+    .detalle {
+      display: block;
+      color: var(--gris);
+      font-size: 12px;
+      margin-top: 5px;
+      overflow-wrap: anywhere;
+    }
+    .monto {
+      font-weight: bold;
+      white-space: nowrap;
+      text-align: right;
+    }
+    .acciones {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
+   }
+    th:last-child,
+    td:last-child { text-align: right; width: 110px;}
+    
+    .btn-edit, .btn-del {
+      padding: 8px 10px;
+      font-size: 12px;
+    }
+    .btn-edit {
+      background: #E8EDF5;
+      color: var(--azul);
+    }
+    .btn-del {
+      background: #FDECEC;
+      color: var(--rojo);
+    }
+
+    /* GRÁFICO CIRCULAR */
+
+    .subtitulo-grafico {
+      color: var(--gris);
+      font-size: 14px;
+      margin-top: -10px;
+    }
+
+    .grafico-contenedor {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 45px;
+      padding: 20px 0;
+      flex-wrap: wrap;
+    }
+
+    .grafico-circular {
+      width: 260px;
+      max-width: 100%;
+      aspect-ratio: 1;
+      border-radius: 50%;
+      background: var(--fondo);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .centro-grafico {
+      width: 73%;
+      height: 73%;
+      border-radius: 50%;
+      background: white;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      text-align: center;
+      padding: 12px;
+    }
+
+    .centro-grafico span {
+      font-size: 13px;
+      color: var(--gris);
+      margin-bottom: 8px;
+    }
+
+    .centro-grafico strong {
+      font-size: 24px;
+      color: var(--azul);
+      max-width: 100%;
+      overflow-wrap: anywhere;
+    }
+
+    /* REFERENCIAS DEL GRÁFICO */
+
+    .leyenda {
+      display: flex;
+      flex-direction: column;
+      gap: 15px;
+      flex: 1 1 260px;
+      max-width: 380px;
+      min-width: 0;
+    }
+
+    .leyenda-item {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding: 18px;
+      background: #F8FAFC;
+      border: 1px solid #E8EDF5;
+      border-radius: 12px;
+    }
+
+    .leyenda-titulo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--gris);
+      font-size: 14px;
+    }
+
+    .punto {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+    }
+
+    .punto-ingresos {
+      background: var(--verde);
+    }
+
+    .punto-gastos {
+      background: var(--rojo);
+    }
+
+    .leyenda-datos {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .leyenda-valor {
+      font-size: 21px;
+      font-weight: bold;
+      overflow-wrap: anywhere;
+    }
+
+    .porcentaje {
+      background: var(--fondo);
+      color: var(--azul);
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 13px;
+      font-weight: bold;
+    }
+
+    .nota-grafico {
+      color: var(--gris);
+      text-align: center;
+      font-size: 12px;
+      margin-bottom: 0;
+    }
+
+    /* MENSAJES */
+
+    .estado {
+      color: var(--gris);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    #mensaje {
+      font-size: 13px;
+      color: var(--azul);
+      margin-top: 14px;
+    }
+
+    #mensaje.error {
+      color: var(--rojo);
+    }
+
+    #mensaje:empty {
+      display: none;
+    }
+
+    /* ADAPTACIÓN PARA CELULARES */
+
+    @media (max-width: 650px) {
+
+      body {
+        margin: 16px auto;
+        padding: 0 12px;
+      }
+
+      .encabezado, .card, .caja {
+        padding: 16px;
+      }
+
+      .encabezado h1 {
+        font-size: 22px;
+      }
+
+      .resumen {
+        grid-template-columns: 1fr;
+        gap: 10px;
+      }
+
+      #form-crear {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+      }
+
+      .campo-descripcion {
+        grid-column: 1 / -1;
+      }
+
+      .grafico-contenedor {
+        flex-direction: column;
+        gap: 25px;
+      }
+
+      .leyenda {
+        width: 100%;
+        flex: auto;
+      }
+
+      .grafico-circular {
+        width: 220px;
+      }
+
+      .centro-grafico strong {
+        font-size: 20px;
+      }
+
+    }
+
+    @media (max-width: 390px) {
+
+      #form-crear {
+        grid-template-columns: 1fr;
+      }
+
+    }
+
+  </style>
+</head>
+
+<body>
+
+  <!-- ENCABEZADO -->
+
+  <header class="encabezado">
+
+    <svg class="icono-header"
+         viewBox="0 0 24 24"
+         fill="none"
+         stroke="currentColor"
+         stroke-width="1.7"
+         stroke-linecap="round"
+         stroke-linejoin="round"
+         aria-hidden="true">
+
+      <path d="M20 8V6a2 2 0 0 0-2-2H5a3 3 0 0 0 0 6h15a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2H5a3 3 0 0 1-3-3V7"/>
+      <path d="M22 13h-5a1 1 0 0 0 0 2h5"/>
+
+    </svg>
+
+    <div>
+      <h1>Control Financiero</h1>
+      <p>Administración de ingresos y gastos</p>
+    </div>
+
+  </header>
+
+
+  <!-- 1. BALANCE -->
+
+  <section class="resumen" aria-label="Resumen del comercio">
+
+    <!-- INGRESOS -->
+
+    <div class="caja ing">
+
+      <div class="icono">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+          <path d="m3 17 6-6 4 4 8-8M15 7h6v6"/>
+
+        </svg>
+
+      </div>
+
+      <div class="etiqueta">Ingresos</div>
+
+      <span class="importe" id="ingresos">$ 0</span>
+
+    </div>
+
+
+    <!-- GASTOS -->
+
+    <div class="caja gas">
+
+      <div class="icono">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+          <path d="m3 7 6 6 4-4 8 8M15 17h6v-6"/>
+
+        </svg>
+
+      </div>
+
+      <div class="etiqueta">Gastos</div>
+
+      <span class="importe" id="gastos">$ 0</span>
+
+    </div>
+
+
+    <!-- GANANCIA NETA -->
+
+    <div class="caja net">
+
+      <div class="icono">
+
+        <svg viewBox="0 0 24 24"
+             fill="none"
+             stroke="currentColor"
+             stroke-width="2"
+             stroke-linecap="round"
+             stroke-linejoin="round"
+             aria-hidden="true">
+
+          <rect x="3" y="5" width="18" height="14" rx="2"/>
+          <path d="M21 10h-5a2 2 0 0 0 0 4h5"/>
+
+        </svg>
+
+      </div>
+
+      <div class="etiqueta">Ganancia neta</div>
+
+      <span class="importe" id="neta">$ 0</span>
+
+    </div>
+
+  </section>
+
+
+  <!-- 2. FORMULARIO CREAR (POST) -->
+
+  <section class="card">
+
+    <h2>＋ Nuevo movimiento</h2>
+
+    <form id="form-crear">
+
+      <div class="campo">
+
+        <label for="tipo">Tipo</label>
+
+        <select id="tipo">
+          <option value="INGRESO">Ingreso</option>
+          <option value="GASTO">Gasto</option>
+        </select>
+
+      </div>
+
+      <div class="campo">
+        <label for="monto">Monto ($)</label>
+        <input type="number"
+          id="monto"
+          placeholder="0,00"
+          step="0.01"
+          min="0.01"
+          required>
+      </div>
+
+      <div class="campo">
+        <label for="fecha">Fecha</label>
+        <input type="date" id="fecha" required>
+      </div>
+
+      <div class="campo">
+        <label for="categoria">Categoría</label>
+        <input type="text"
+               id="categoria"
+               placeholder="Ej. Ventas"
+               required>
+      </div>
+
+      <div class="campo campo-descripcion">
+        <label for="descripcion">Descripción</label>
+        <input type="text"
+               id="descripcion"
+               placeholder="Detalle del movimiento">
+      </div>
+
+      <button type="submit" class="btn-guardar">✓ Guardar movimiento</button>
+    </form>
+
+    <div id="mensaje" role="status" aria-live="polite"></div>
+
+  </section>
+  <!-- 3. FILTRO Y TABLA (GET, PUT, DELETE) -->
+  <section class="card">
+    <h2>Historial de movimientos</h2>
+    <div class="filtro">
+      <input type="text"
+             id="buscar-cat"
+             placeholder="Filtrar por categoría..."
+             aria-label="Filtrar por categoría">
+      <button type="button" onclick="cargarDatos()">Filtrar</button>
+
+      <button type="button"
+              class="btn-secundario"
+              onclick="limpiarFiltro()">
+        Ver todos
+      </button>
+    </div>
+    <div class="tabla-contenedor">
+      <table>
+        <thead>
+          <tr>
+            <th>Fecha</th>
+            <th>Categoría / Descripción</th>
+            <th class="monto">Monto</th>
+            <th>Acciones</th>
+
+          </tr>
+
+        </thead>
+
+        <tbody id="tabla"></tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+
+  <!-- 4. GRÁFICO CIRCULAR AL FINAL DE LA PÁGINA -->
+
+  <section class="card">
+
+    <h2>Resumen financiero</h2>
+
+    <p class="subtitulo-grafico">
+      Distribución de ingresos y gastos registrados
+    </p>
+
+    <div class="grafico-contenedor">
+
+      <!-- CÍRCULO -->
+
+      <div class="grafico-circular" id="grafico-circular">
+
+        <div class="centro-grafico">
+
+          <span id="titulo-ganancia">Ganancia neta</span>
+
+          <strong id="ganancia-grafico">$ 0</strong>
+
+        </div>
+
+      </div>
+
+
+      <!-- REFERENCIAS DEL GRÁFICO -->
+
+      <div class="leyenda">
+
+        <!-- INGRESOS -->
+
+        <div class="leyenda-item">
+
+          <div class="leyenda-titulo">
+
+            <div class="punto punto-ingresos"></div>
+
+            <span>Ingresos</span>
+
+          </div>
+
+          <div class="leyenda-datos">
+
+            <strong class="leyenda-valor ing"
+                    id="valor-ingresos">$ 0</strong>
+
+            <span class="porcentaje"
+                  id="porcentaje-ingresos">0%</span>
+
+          </div>
+
+        </div>
+
+
+        <!-- GASTOS -->
+
+        <div class="leyenda-item">
+
+          <div class="leyenda-titulo">
+
+            <div class="punto punto-gastos"></div>
+
+            <span>Gastos</span>
+
+          </div>
+
+          <div class="leyenda-datos">
+
+            <strong class="leyenda-valor gas"
+                    id="valor-gastos">$ 0</strong>
+
+            <span class="porcentaje"
+                  id="porcentaje-gastos">0%</span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <p class="nota-grafico" id="nota-grafico">
+
+      El gráfico se actualiza automáticamente con los movimientos registrados.
+
+    </p>
+
+  </section>
+
+
+  <script>
+
+    // FORMATO DE MONEDA ARGENTINA
+
+    const formatoMoneda = new Intl.NumberFormat('es-AR', {
+
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+
+    });
+
+    function dinero(valor) {
+
+      const numero = Number(valor);
+
+      return Number.isFinite(numero)
+        ? `${numero < 0 ? '−' : ''}$ ${formatoMoneda.format(Math.abs(numero))}`
+        : '—';
+
+    }
+
+
+    // FORMATO DE FECHA ARGENTINA
+
+    function fechaArgentina(fecha) {
+
+      const partes = String(fecha || '')
+        .match(/^(\d{4})-(\d{2})-(\d{2})/);
+
+      return partes
+        ? `${partes[3]}/${partes[2]}/${partes[1]}`
+        : (fecha || '—');
+
+    }
+
+
+    // MOSTRAR MENSAJES
+
+    function mostrarMensaje(texto, error = false) {
+
+      const mensaje = document.getElementById('mensaje');
+
+      mensaje.textContent = texto;
+
+      mensaje.classList.toggle('error', error);
+
+    }
+
+
+    // CONTROLAR RESPUESTAS DEL SERVIDOR
+
+    async function solicitar(url, opciones) {
+      const res = await fetch(url, opciones);
+ 
+      if (!res.ok) {
+        const data = await res.json().catch(() => ({}));
+        throw new Error(
+           data.mensaje || `Error del servidor (${res.status})`
+        );
+     } return res;
+    }
+
+    // ACTUALIZAR GRÁFICO CIRCULAR
+
+    function actualizarGrafico(ingresos, gastos, ganancia) {
+
+      ingresos = Number(ingresos);
+      gastos = Number(gastos);
+      ganancia = Number(ganancia);
+
+      const total = ingresos + gastos;
+
+      const datosValidos =
+        Number.isFinite(ingresos) &&
+        Number.isFinite(gastos) &&
+        ingresos >= 0 &&
+        gastos >= 0;
+
+      const porcentajeIngresos =
+        datosValidos && total > 0
+          ? (ingresos / total) * 100
+          : 0;
+
+      const porcentajeGastos =
+        datosValidos && total > 0
+          ? (gastos / total) * 100
+          : 0;
+
+      const grafico = document.getElementById(
+        'grafico-circular'
+      );
+
+      const nota = document.getElementById('nota-grafico');
+
+
+      // DIBUJAR EL GRÁFICO
+
+      if (datosValidos && total > 0) {
+
+        grafico.style.background = `
+          conic-gradient(
+            var(--verde) 0% ${porcentajeIngresos}%,
+            var(--rojo) ${porcentajeIngresos}% 100%
+          )
+        `;
+
+        nota.textContent =
+          'Distribución porcentual sobre el total de ingresos y gastos.';
+
+      } else {
+
+        grafico.style.background = '#E8EDF5';
+
+        nota.textContent = datosValidos
+          ? 'No hay movimientos para representar.'
+          : 'No se puede representar la distribución con totales negativos o inválidos.';
+
+      }
+
+
+      // MOSTRAR IMPORTES
+
+      document.getElementById('valor-ingresos')
+        .textContent = dinero(ingresos);
+
+      document.getElementById('valor-gastos')
+        .textContent = dinero(gastos);
+
+
+      // MOSTRAR PORCENTAJES
+
+      document.getElementById('porcentaje-ingresos')
+        .textContent = datosValidos
+          ? formatoMoneda.format(porcentajeIngresos) + '%'
+          : '—';
+
+      document.getElementById('porcentaje-gastos')
+        .textContent = datosValidos
+          ? formatoMoneda.format(porcentajeGastos) + '%'
+          : '—';
+
+
+      // MOSTRAR GANANCIA NETA EN EL CENTRO
+
+      document.getElementById('ganancia-grafico')
+        .textContent = dinero(ganancia);
+
+      document.getElementById('ganancia-grafico')
+        .style.color = ganancia < 0
+          ? '#DC2626'
+          : '#243B53';
+
+      document.getElementById('titulo-ganancia')
+        .textContent = ganancia < 0
+          ? 'Pérdida neta'
+          : 'Ganancia neta';
+
+    }
+
+
+    // GET: CARGAR DATOS Y BALANCE
+
+    async function cargarDatos() {
+
+      const cat = document.getElementById('buscar-cat')
+        .value.trim();
+
+      const url = cat
+        ? `/api/transacciones?categoria=${encodeURIComponent(cat)}`
+        : '/api/transacciones';
+
+      try {
+
+        const res = await solicitar(url);
+
+        const data = await res.json();
+
+
+        // ACTUALIZAR TARJETAS DEL BALANCE
+
+        document.getElementById('ingresos').textContent =
+          dinero(data.Balance.totalIngresos);
+
+        document.getElementById('gastos').textContent =
+          dinero(data.Balance.totalGastos);
+
+        document.getElementById('neta').textContent =
+          dinero(data.Balance.gananciaNeta);
+
+        document.getElementById('neta').style.color =
+          Number(data.Balance.gananciaNeta) < 0
+            ? '#DC2626'
+            : '#243B53';
+
+
+        // ACTUALIZAR GRÁFICO AUTOMÁTICAMENTE
+
+        actualizarGrafico(
+          data.Balance.totalIngresos,
+          data.Balance.totalGastos,
+          data.Balance.gananciaNeta
+        );
+
+
+        // ACTUALIZAR TABLA
+
+        const tabla = document.getElementById('tabla');
+
+        tabla.replaceChildren();
+
+        for (const t of data.transacciones) {
+
+          const fila = tabla.insertRow();
+
+
+          // FECHA
+
+          fila.insertCell().textContent =
+            fechaArgentina(t.fecha);
+
+
+          // CATEGORÍA Y DESCRIPCIÓN
+
+          const categoria = fila.insertCell();
+
+          const nombre = document.createElement('strong');
+
+          nombre.textContent = t.categoria;
+
+          const descripcion = document.createElement('span');
+
+          descripcion.className = 'detalle';
+
+          descripcion.textContent =
+            t.descripcion || 'Sin descripción';
+
+          categoria.append(nombre, descripcion);
+
+
+          // MONTO
+
+          const monto = fila.insertCell();
+
+          const esIngreso = t.tipo === 'INGRESO';
+
+          monto.className =
+            `monto ${esIngreso ? 'ing' : 'gas'}`;
+
+          monto.textContent =
+            `${esIngreso ? '+' : '−'}${dinero(Math.abs(Number(t.monto)))}`;
+
+          monto.title = t.tipo;
+
+
+          // ACCIONES
+
+          const celda = fila.insertCell();
+
+          const acciones = document.createElement('div');
+
+          acciones.className = 'acciones';
+
+
+          // BOTÓN EDITAR
+
+          const editarBtn = document.createElement('button');
+
+          editarBtn.type = 'button';
+
+          editarBtn.className = 'btn-edit';
+
+          editarBtn.textContent = '✎';
+
+          editarBtn.title = 'Editar monto';
+
+          editarBtn.setAttribute('aria-label', 'Editar monto');
+
+          editarBtn.addEventListener('click', () => {
+
+            editar(t.id, t.monto);
+
+          });
+
+
+          // BOTÓN BORRAR
+
+          const borrarBtn = document.createElement('button');
+
+          borrarBtn.type = 'button';
+
+          borrarBtn.className = 'btn-del';
+
+          borrarBtn.textContent = '🗑️';
+
+          borrarBtn.title = 'Eliminar movimiento';
+
+          borrarBtn.setAttribute('aria-label', 'Eliminar movimiento');
+
+          borrarBtn.addEventListener('click', () => {
+
+            eliminar(t.id);
+
+          });
+
+          acciones.append(editarBtn, borrarBtn);
+
+          celda.append(acciones);
+
+        }
+
+
+        // SI NO HAY MOVIMIENTOS
+
+        if (!data.transacciones.length) {
+
+          const celda = tabla.insertRow().insertCell();
+
+          celda.colSpan = 4;
+
+          celda.className = 'estado';
+
+          celda.textContent =
+            'No hay movimientos para mostrar.';
+
+        }
+
+        return true;
+
+      } catch (error) {
+
+        mostrarMensaje(
+          `No se pudieron cargar los movimientos. ${error.message}`,
+          true
+        );
+
+        return false;
+
+      }
+
+    }
+
+
+    // LIMPIAR FILTRO
+
+    function limpiarFiltro() {
+
+      document.getElementById('buscar-cat').value = '';
+
+      cargarDatos();
+
+    }
+
+
+    // POST: CREAR NUEVO MOVIMIENTO
+
+    document.getElementById('form-crear')
+      .addEventListener('submit', async (e) => {
+
+      e.preventDefault();
+
+      const boton = e.target.querySelector(
+        'button[type="submit"]'
+      );
+
+      boton.disabled = true;
+
+      try {
+
+        await solicitar('/api/transacciones', {
+
+          method: 'POST',
+
+          headers: {
+
+            'Content-Type': 'application/json'
+
+          },
+
+          body: JSON.stringify({
+
+            fecha: document.getElementById('fecha').value,
+
+            tipo: document.getElementById('tipo').value,
+
+            monto: document.getElementById('monto').value,
+
+            categoria: document.getElementById('categoria').value,
+
+            descripcion: document.getElementById('descripcion').value
+
+          })
+
+        });
+
+        e.target.reset();
+
+        mostrarMensaje('Movimiento guardado correctamente.');
+
+        await cargarDatos();
+
+      } catch (error) {
+
+        mostrarMensaje(
+          `No se pudo guardar. ${error.message}`,
+          true
+        );
+
+      } finally {
+
+        boton.disabled = false;
+
+      }
+
+    });
+
+// PUT: EDITAR MONTO
+
+  async function editar(id, montoActual) {
+
+    const nuevoMonto = prompt(
+      'Ingresá el nuevo monto:',
+      montoActual
+    );
+
+    if (nuevoMonto === null || nuevoMonto.trim() === '') {
+      return;
+    }
+
+    const monto = Number(
+      nuevoMonto.trim().replace(',', '.')
+    );
+
+    if (!Number.isFinite(monto) || monto <= 0) {
+      mostrarMensaje('El monto debe ser mayor a cero.', true);
+      return;
+    }
+
+    try {
+      await solicitar(
+        `/api/transacciones/${encodeURIComponent(id)}`,
+        {
+          method: 'PUT',
+          headers: {
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ monto })
+        }
+      );
+
+      mostrarMensaje('Monto actualizado correctamente.');
+
+      await cargarDatos();
+
+    } catch (error) {
+      mostrarMensaje(
+        `No se pudo editar. ${error.message}`,
+        true
+      );
+    }
+  }
+    // DELETE: ELIMINAR MOVIMIENTO
+    async function eliminar(id) {
+      if (!confirm(
+        '¿Seguro que querés borrar este movimiento?'
+      )) {
+        return;
+      }
+      try {
+        await solicitar(
+          `/api/transacciones/${encodeURIComponent(id)}`,
+          {
+            method: 'DELETE'
+          }
+        );
+        mostrarMensaje('Movimiento eliminado correctamente.');
+        await cargarDatos();
+      } catch (error) {
+
+        mostrarMensaje(
+          `No se pudo eliminar. ${error.message}`,
+          true
+        );
+
+      }
+
+    }
+    // INICIAR CARGANDO TODOS LOS DATOS
+    cargarDatos();
+  </script>
+
+</body>
+</html>
