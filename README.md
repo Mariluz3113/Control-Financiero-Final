@@ -1,5 +1,4 @@
-
-# 📊 API REST - Control de Gastos y Ganancias
+# 📊 API - Control de Gastos y Ganancias
 
 Aplicación web desarrollada en Node.js con Express y SQLite para gestionar los movimientos financieros de un comercio.
 
@@ -125,7 +124,6 @@ Para acceder directamente a la API:
 ```text
 http://localhost:3000/api/transacciones
 ```
-
 ---
 
 ## 🔗 Endpoints de la API
