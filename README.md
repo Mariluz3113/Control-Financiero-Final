@@ -239,7 +239,6 @@ La API permite actualizar los datos de una transacción existente. Desde la inte
 ---
 
 ## 🗑️ Eliminar una transacción (DELETE)
-
 Endpoint:
 
 ```text
@@ -271,7 +270,6 @@ El sistema incorpora validaciones en el frontend y en el backend para evitar el 
 Las validaciones del backend se aplican tanto al crear como al actualizar una transacción.
 
 ### Control de duplicados
-
 Una transacción se considera duplicada cuando coinciden los siguientes campos:
 
 1. Tipo.
@@ -332,19 +330,15 @@ Sus principales componentes son:
 ---
 
 ## 📈 Resumen financiero
-
 El sistema calcula automáticamente los siguientes indicadores:
 
 ### Ingresos totales
-
 Suma de los movimientos registrados como INGRESO.
 
 ### Gastos totales
-
 Suma de los movimientos registrados como GASTO.
 
 ### Ganancia neta
-
 Diferencia entre los ingresos y los gastos registrados.
 
 ```text
@@ -354,7 +348,6 @@ Ganancia neta = Ingresos totales - Gastos totales
 Cuando los gastos superan a los ingresos, el resultado representa una pérdida neta.
 
 ### Gráfico circular
-
 El gráfico circular tipo dona permite visualizar la distribución porcentual de los movimientos financieros.
 
 - Verde: porcentaje de ingresos.
@@ -411,15 +404,3 @@ El proyecto permite aplicar conocimientos de:
 - **Sistema de módulos:** ES Modules
 - **Licencia declarada:** ISC
 - **Estado:** Versión funcional
-
-
-1) server.js1. : Recibe la llamada y la pasa a las rutas.
-2) Pasa por routes/transaccionesRoutes.js: Aquí es donde están escritos literalmente los links (/ y /api/transacciones). Esta carpeta lee qué link pediste y decide a qué función llamar.
-3) Se procesa en controllers/transaccionesCtrl.js: Ejecuta la acción correspondiente a ese link (filtrar, sumar, crear, editar o borrar).
-4) Toca data/transacciones.js y data/finanzas.db: Guarda o lee los datos reales en la base de datos SQLite y devuelve el resultado.
-
-GET             router.get                                 obtenerResumen
-POST            router.post ("/api/transacciones", ...)    crearTransaccion     
-PUT           	router.put("/api/transacciones/:id", ...)	actualizarTransaccion
-DELETE 	        router.delete("/api/transacciones/:id", ...)	eliminarTransaccion
-
